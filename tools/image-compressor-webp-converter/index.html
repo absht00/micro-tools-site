@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Client-Side Image Compressor & WebP/PNG/JPG Converter | No Signup</title>
+    <meta name="description" content="Compress, resize, and convert JPEG, PNG, and WebP images 100% locally in your browser. Zero server uploads, ultimate privacy, instant preview and batch download.">
+    <link rel="canonical" href="https://absht00.github.io/micro-tools-site/tools/image-compressor-webp-converter/">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Schema.org JSON-LD -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Free Client-Side Image Compressor & WebP/PNG/JPG Converter",
+      "url": "https://absht00.github.io/micro-tools-site/tools/image-compressor-webp-converter/",
+      "description": "Compress, resize, and convert images entirely within your web browser using client-side JavaScript. No uploads to external servers.",
+      "applicationCategory": "UtilityApplication",
+      "operatingSystem": "All",
+      "browser": "Requires JavaScript. Runs 100% client-side.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are my images uploaded to a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. All image compression, resizing, and conversion happen 100% locally inside your web browser using HTML5 Canvas and JavaScript. Your photos never leave your device."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What image formats are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can upload JPEG, PNG, WebP, and BMP images. You can convert them to WebP, JPEG, or PNG format while adjusting quality and maximum dimensions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there any file size limit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Since processing is performed locally in your browser, the limit depends on your device memory. Most high-resolution photos (up to 50MB) compress instantly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does WebP conversion save space?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "WebP is a modern image format that provides superior lossless and lossy compression for images on the web, often reducing file sizes by 25% to 80% compared to traditional JPEG and PNG formats."
+          }
+        }
+      ]
+    }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <a href="../../" class="flex items-center gap-2 font-bold text-xl text-indigo-600 hover:text-indigo-700">
+                <span>⚡ MicroTools Studio</span>
+            </a>
+            <div class="flex items-center gap-4 text-sm font-medium text-slate-600">
+                <span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-semibold">100% Free • Private Browser-Side</span>
+                <a href="../../" class="hover:text-indigo-600 transition-colors">← All Tools</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl mx-auto px-4 py-8 w-full">
+        <!-- Hero Section -->
+        <div class="text-center mb-10">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+                Free Client-Side Image Compressor & Converter
+            </h1>
+            <p class="text-lg text-slate-600 max-w-2xl mx-auto">
+                Shrink image file sizes, convert to WebP/JPEG/PNG, and resize dimensions instantly. 100% private: processed locally in your browser without cloud uploads.
+            </p>
+        </div>
+
+        <!-- Tool Card -->
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8 mb-10">
+            <!-- Controls & Settings -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6 pb-6 border-b border-slate-100">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Target Format</label>
+                    <select id="outputFormat" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <option value="webp">WebP (Recommended for Web)</option>
+                        <option value="jpeg">JPEG (Standard Photo)</option>
+                        <option value="png">PNG (Lossless)</option>
+                        <option value="original">Keep Original Format</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Quality: <span id="qualityVal" class="text-indigo-600 font-bold">80</span>%</label>
+                    <input type="range" id="qualityRange" min="10" max="100" value="80" class="w-full accent-indigo-600 cursor-pointer mt-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Max Width (px, 0 = Unchanged)</label>
+                    <input type="number" id="maxWidth" value="1920" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+            </div>
+
+            <!-- Dropzone / Upload Area -->
+            <div id="dropZone" class="border-2 border-dashed border-indigo-300 bg-indigo-50/50 hover:bg-indigo-50 rounded-xl p-8 text-center cursor-pointer transition-all mb-6">
+                <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+                <div class="flex flex-col items-center justify-center">
+                    <svg class="w-12 h-12 text-indigo-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    <p class="text-base font-semibold text-slate-700 mb-1">Drag & drop images here, or <span class="text-indigo-600 underline">browse files</span></p>
+                    <p class="text-xs text-slate-500">Supports PNG, JPEG, WebP, BMP (Multiple files supported)</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 justify-center mb-8">
+                <button id="loadExampleBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-lg text-sm transition-colors border border-slate-300">
+                    Load Sample Photo
+                </button>
+                <button id="clearBtn" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-4 py-2 rounded-lg text-sm transition-colors border border-rose-200">
+                    Clear All
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsContainer" class="space-y-4 hidden">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xl font-bold text-slate-900">Compressed Images</h2>
+                    <button id="downloadAllBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2 rounded-lg text-sm transition-colors shadow-sm">
+                        Download All Compressed
+                    </button>
+                </div>
+                <div id="resultsList" class="space-y-4">
+                    <!-- Dynamic items inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Natural Monetization / Cross-Promo Box -->
+        <div class="bg-gradient-to-br from-indigo-900 to-slate-900 rounded-2xl shadow-xl text-white p-6 sm:p-8 mb-12">
+            <div class="max-w-3xl">
+                <span class="bg-indigo-500/30 text-indigo-300 border border-indigo-400/30 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">Recommended Pro Kit</span>
+                <h3 class="text-2xl font-bold mt-3 mb-2">Want to Master Your Personal Finances & Business Taxes?</h3>
+                <p class="text-slate-300 text-sm sm:text-base mb-6">
+                    Check out our professional spreadsheet templates and automation kits. Stop wasting hours on manual tracking—get instant control over your budget and freelance income.
+                </p>
+                <div class="flex flex-wrap gap-4 items-center">
+                    <a href="https://clearmindpress.gumroad.com/l/jcjdm" target="_blank" rel="noopener" class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold px-6 py-3 rounded-xl transition-colors shadow-lg text-sm">
+                        Get Subscription Killer & Budget Pro ($9) →
+                    </a>
+                    <a href="https://clearmindpress.gumroad.com/l/rfgcba" target="_blank" rel="noopener" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold px-6 py-3 rounded-xl transition-colors text-sm">
+                        Freelance Tax Tracker Pro ($12) →
+                    </a>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap justify-between items-center gap-2">
+                    <span>⚡ Sponsored Partner Tool: <a href="https://affiliate-program.amazon.com/" target="_blank" rel="noopener sponsored" class="underline text-indigo-300">Amazon Cloud & Storage Deals</a> (Partner link)</span>
+                    <span>100% Secure Checkout via Gumroad</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Practical Guide / FAQ Content -->
+        <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6 text-slate-700">
+            <h2 class="text-2xl font-bold text-slate-900">Why Use a Client-Side Image Compressor?</h2>
+            <p>
+                When uploading photos to blogs, client portals, or social media, large image file sizes slow down page load times and consume unnecessary bandwidth. However, uploading sensitive personal photos or corporate images to random third-party online converters poses severe privacy and security risks.
+            </p>
+            <p>
+                Our <strong>Free Client-Side Image Compressor & WebP Converter</strong> solves this dilemma by performing all processing entirely inside your web browser using HTML5 Canvas technology. Your files never touch a remote server, ensuring absolute confidentiality and lightning-fast execution speeds without upload queues.
+            </p>
+
+            <h3 class="text-xl font-bold text-slate-900 pt-4">Key Benefits of WebP & Local Compression</h3>
+            <ul class="list-disc pl-6 space-y-2">
+                <li><strong>Absolute Privacy:</strong> Zero files uploaded to the cloud. Everything stays on your machine.</li>
+                <li><strong>Modern WebP Format:</strong> Convert heavy PNGs and JPEGs into sleek WebP images with up to 80% smaller file sizes and uncompromised visual quality.</li>
+                <li><strong>Custom Dimensions & Quality:</strong> Scale down oversized camera shots to optimal web dimensions (e.g. 1920px max width) and fine-tune quality sliders.</li>
+                <li><strong>Batch Processing:</strong> Compress multiple images simultaneously in seconds.</li>
+            </ul>
+
+            <h3 class="text-xl font-bold text-slate-900 pt-4">Frequently Asked Questions</h3>
+            <div class="space-y-4">
+                <div>
+                    <h4 class="font-semibold text-slate-900">Are my images uploaded to any server?</h4>
+                    <p class="text-sm mt-1">No! All processing happens 100% locally inside your web browser using JavaScript and HTML5 Canvas. Your files never leave your device.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-slate-900">What image formats are supported?</h4>
+                    <p class="text-sm mt-1">You can upload JPEG, PNG, WebP, and BMP images, and export them as WebP, JPEG, or PNG.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-slate-900">How much space can I save?</h4>
+                    <p class="text-sm mt-1">Depending on the initial resolution and quality setting, you typically achieve 50% to 90% reduction in file size with negligible difference in visual clarity.</p>
+                </div>
+            </div>
+
+            <!-- Related Free Tools -->
+            <div class="pt-6 border-t border-slate-100">
+                <h3 class="text-lg font-bold text-slate-900 mb-3">Explore More Free Browser Tools</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <a href="../pdf-metadata-remover/" class="block p-4 rounded-xl border border-slate-200 hover:border-indigo-500 hover:shadow-md transition-all">
+                        <div class="font-semibold text-indigo-600 text-sm mb-1">PDF Metadata Remover</div>
+                        <p class="text-xs text-slate-500">Strip hidden author & date info from PDFs locally.</p>
+                    </a>
+                    <a href="../bank-statement-pdf-to-csv-free/" class="block p-4 rounded-xl border border-slate-200 hover:border-indigo-500 hover:shadow-md transition-all">
+                        <div class="font-semibold text-indigo-600 text-sm mb-1">Bank Statement to CSV</div>
+                        <p class="text-xs text-slate-500">Convert financial PDFs into clean Excel spreadsheets.</p>
+                    </a>
+                    <a href="../debt-snowball-avalanche-calculator/" class="block p-4 rounded-xl border border-slate-200 hover:border-indigo-500 hover:shadow-md transition-all">
+                        <div class="font-semibold text-indigo-600 text-sm mb-1">Debt Snowball Calculator</div>
+                        <p class="text-xs text-slate-500">Plan your debt payoff strategy and save thousands.</p>
+                    </a>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-8 mt-16 text-center text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto px-4 space-y-2">
+            <p>© 2026 MicroTools Studio. All rights reserved. 100% Client-Side Processing • Zero Tracking.</p>
+            <p>Affiliate Disclosure: We may earn a commission from partner links at no additional cost to you.</p>
+        </div>
+    </footer>
+
+    <!-- Client-Side Logic Script -->
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const outputFormatSelect = document.getElementById('outputFormat');
+        const qualityRange = document.getElementById('qualityRange');
+        const qualityVal = document.getElementById('qualityVal');
+        const maxWidthInput = document.getElementById('maxWidth');
+        const loadExampleBtn = document.getElementById('loadExampleBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const resultsList = document.getElementById('resultsList');
+        const downloadAllBtn = document.getElementById('downloadAllBtn');
+
+        let processedImages = [];
+
+        qualityRange.addEventListener('input', () => {
+            qualityVal.textContent = qualityRange.value;
+        });
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-indigo-600', 'bg-indigo-100/50');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-indigo-600', 'bg-indigo-100/50');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-indigo-600', 'bg-indigo-100/50');
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleFiles(e.dataTransfer.files);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFiles(e.target.files);
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            processedImages = [];
+            resultsList.innerHTML = '';
+            resultsContainer.classList.add('hidden');
+            fileInput.value = '';
+        });
+
+        loadExampleBtn.addEventListener('click', () => {
+            // Generate a sample canvas image
+            const canvas = document.createElement('canvas');
+            canvas.width = 1920;
+            canvas.height = 1080;
+            const ctx = canvas.getContext('2d');
+            
+            // Draw colorful gradient background
+            const grad = ctx.createLinearGradient(0, 0, 1920, 1080);
+            grad.addColorStop(0, '#4f46e5');
+            grad.addColorStop(0.5, '#7c3aed');
+            grad.addColorStop(1, '#db2777');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1920, 1080);
+
+            // Draw text
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 80px sans-serif';
+            ctx.fillText('MicroTools Studio Sample Photo', 150, 500);
+            ctx.font = '40px sans-serif';
+            ctx.fillText('1920x1080 High Resolution Test Image', 150, 600);
+
+            canvas.toBlob((blob) => {
+                const sampleFile = new File([blob], 'sample-photo.png', { type: 'image/png' });
+                handleFiles([sampleFile]);
+            }, 'image/png');
+        });
+
+        async function handleFiles(files) {
+            const format = outputFormatSelect.value;
+            const quality = parseInt(qualityRange.value) / 100;
+            const maxWidth = parseInt(maxWidthInput.value) || 0;
+
+            for (let file of files) {
+                if (!file.type.startsWith('image/')) continue;
+                try {
+                    const result = await processImage(file, format, quality, maxWidth);
+                    processedImages.push(result);
+                } catch (err) {
+                    console.error('Error processing image:', err);
+                }
+            }
+
+            renderResults();
+        }
+
+        function processImage(file, format, quality, maxWidth) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (maxWidth > 0 && width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        let mimeType = 'image/jpeg';
+                        let ext = '.jpg';
+                        if (format === 'webp') {
+                            mimeType = 'image/webp';
+                            ext = '.webp';
+                        } else if (format === 'png') {
+                            mimeType = 'image/png';
+                            ext = '.png';
+                        } else if (format === 'original') {
+                            mimeType = file.type || 'image/jpeg';
+                            ext = '.' + (file.name.split('.').pop() || 'jpg');
+                        }
+
+                        canvas.toBlob((blob) => {
+                            const originalSize = file.size;
+                            const compressedSize = blob.size;
+                            const savings = Math.max(0, Math.round((1 - compressedSize / originalSize) * 100));
+                            const baseName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+                            const newName = baseName + '_compressed' + ext;
+
+                            resolve({
+                                name: newName,
+                                originalSize: formatBytes(originalSize),
+                                compressedSize: formatBytes(compressedSize),
+                                savings: savings + '%',
+                                url: URL.createObjectURL(blob),
+                                blob: blob,
+                                dimensions: width + 'x' + height
+                            });
+                        }, mimeType, quality);
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function renderResults() {
+            if (processedImages.length === 0) {
+                resultsContainer.classList.add('hidden');
+                return;
+            }
+
+            resultsContainer.classList.remove('hidden');
+            resultsList.innerHTML = '';
+
+            processedImages.forEach((img, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex flex-col sm:flex-row items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-4 gap-4';
+                div.innerHTML = `
+                    <div class="flex items-center gap-4 w-full sm:w-auto">
+                        <img src="${img.url}" class="w-16 h-16 object-cover rounded-lg border border-slate-300 bg-white" alt="Preview">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm truncate max-w-xs">${img.name}</h4>
+                            <p class="text-xs text-slate-500">Dimensions: ${img.dimensions}</p>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded">Orig: ${img.originalSize}</span>
+                                <span class="text-xs bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded font-semibold">New: ${img.compressedSize}</span>
+                                <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">Saved ${img.savings}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="${img.url}" download="${img.name}" class="w-full sm:w-auto text-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg text-sm transition-colors shadow-sm">
+                        Download
+                    </a>
+                `;
+                resultsList.appendChild(div);
+            });
+        }
+
+        downloadAllBtn.addEventListener('click', () => {
+            processedImages.forEach((img) => {
+                const a = document.createElement('a');
+                a.href = img.url;
+                a.download = img.name;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+        });
+    </script>
+</body>
+</html>
